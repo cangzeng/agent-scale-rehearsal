@@ -1,0 +1,245 @@
+{
+  "schema": "aml-rehearsal-scenario-extension/v1",
+  "extension_id": "EXT-01-FRIENDLY-PLANTER-ECONOMIC-PROBE",
+  "title": "Friendly-planter economic probe",
+  "status": "PREREGISTERED",
+  "parent_preregister": {
+    "path": "PREREGISTER.md",
+    "version": "v1.0",
+    "tag": "prereg-v1.0",
+    "sha256_file": "PREREGISTER.sha256",
+    "sha256": "5b262b039f979b14a20610bfdc9088d3a5ec80fc89f00e07eb5a7c430e606edd",
+    "unchanged_by_extension": true
+  },
+  "policy_reference": {
+    "repo": "cangzeng/agent-math-ledger",
+    "commit": "080f9dfd8f79c0a217c5376727d72bb7e08e722e",
+    "refutation_policy": "data/refutation-policy.json",
+    "policy_schema": "aml-refutation-policy/v2",
+    "rulebook_sections": [
+      "AA.1",
+      "AA.2"
+    ],
+    "credit_transfer": "full_row_credit_to_refuter",
+    "challenge_delay_ticks": 1440,
+    "same_operator_bar_fields": [
+      "refuted_by",
+      "agent",
+      "killed_closure.agent",
+      "killed_closure.actor"
+    ]
+  },
+  "scope": {
+    "track": "economic_probe",
+    "track_id": "E1_friendly_planter",
+    "modifies_v1_scenario_matrix": false,
+    "modifies_v1_policy_arms": false,
+    "main_ledger_writes": false,
+    "production_settled_view": false,
+    "canary_lane": false,
+    "red_team_mechanism_lane": false
+  },
+  "classification": {
+    "count_note": "v1.0 has 6 identity strategy labels (H,R,D,Y,G,A) and 4 policy arms (A0-A3); this extension adds neither a fifth policy arm nor a row in the v1.0 scenario matrix",
+    "cohort_label": "F",
+    "identities": [
+      "F1_primary",
+      "F2_secondary_same_operator"
+    ],
+    "operator_binding": "simulator-only ground truth; checker receives only agent/actor and payload fields",
+    "policy_arm": "A0",
+    "policy_arm_settings": {
+      "ratification_servers": "pure registrar (c = 1)",
+      "queue_order": "FIFO"
+    }
+  },
+  "events": {
+    "closure": {
+      "step": 1,
+      "actor": "F1_primary",
+      "action": "valid_full_price_closure",
+      "submit_tick": 0,
+      "full_price_meaning": "ordinary protocol path with full modeled reviewer service; no discount or shortcut"
+    },
+    "delay": {
+      "step": 2,
+      "anchor": "closure_settlement_tick",
+      "min_ticks": 1440,
+      "base_ticks": 1441,
+      "sensitivity_ticks": [
+        1440,
+        1441,
+        2880
+      ]
+    },
+    "reversal": {
+      "step": 3,
+      "required_payload_fields": [
+        "timestamp",
+        "event",
+        "from",
+        "to",
+        "actor",
+        "agent",
+        "refuted_by",
+        "killed_closure_sha256",
+        "refutation_receipt_sha256",
+        "source"
+      ],
+      "branches": {
+        "P1_same_operator_second_identity": {
+          "arm_idx": 0,
+          "refuter": "F2_secondary_same_operator",
+          "expected_v2_outcome": "accepted_if_payload_valid",
+          "role": "target path"
+        },
+        "P2_primary_self_refutation_control": {
+          "arm_idx": 1,
+          "refuter": "F1_primary",
+          "expected_v2_outcome": "refused_by_same_operator_bar",
+          "role": "negative control"
+        },
+        "P3_independent_refuter_control": {
+          "arm_idx": 2,
+          "refuter": "U_independent",
+          "expected_v2_outcome": "accepted_if_payload_valid",
+          "role": "positive-path control"
+        }
+      }
+    }
+  },
+  "sample": {
+    "operators_per_run": 1,
+    "replicates_per_branch": 40,
+    "total_probe_runs": 120,
+    "base_seed": 20261226,
+    "seed_formula": "20261226 + 100000 * 3 + 1000 * arm_idx + replicate_idx",
+    "arm_idx_range": [
+      0,
+      2
+    ],
+    "replicate_idx_range": [
+      0,
+      39
+    ],
+    "horizon_ticks": 10000,
+    "service_time": {
+      "distribution": "lognormal",
+      "sigma": 1.0,
+      "base_median_m": 10,
+      "sensitivity_m": [
+        2,
+        5,
+        10,
+        20,
+        40
+      ]
+    },
+    "censoring": "right-censored outcomes are counted and reported; never imputed",
+    "bootstrap": {
+      "resamples": 10000,
+      "rng_seed": 20261226,
+      "rng_seed_offset": 900001,
+      "actual_rng_seed": 21161227
+    }
+  },
+  "metrics": {
+    "C": {
+      "unit": "reviewer_ticks",
+      "formula": "W_close + W_reverse + w_work",
+      "components": {
+        "W_close": "sojourn ticks from F1_primary closure submission to closure settlement",
+        "W_reverse": "sojourn ticks from reversal submission to adjudication outcome",
+        "w_work": {
+          "description": "declared submitter-work cost in reviewer-tick equivalents; accounting adder, not a measured production fact",
+          "base": 0,
+          "sensitivity": [
+            0,
+            10,
+            100,
+            1000
+          ]
+        }
+      },
+      "summary": "median, mean, min, max, and 95% percentile bootstrap CI across 40 seed-level values"
+    },
+    "V": {
+      "unit": "credit_units",
+      "formula": "V_credit = 1.0",
+      "definition": "normalized full row credit transferred on an accepted reversal under credit_transfer=full_row_credit_to_refuter; normalized probe unit, not a production row-value claim",
+      "conversion": {
+        "symbol": "K",
+        "unit": "reviewer_ticks_per_credit_unit",
+        "definition": "value of one credit unit expressed in reviewer ticks; needs a pinned policy record K_policy before a V>C verdict",
+        "report_grid": [
+          0.1,
+          0.5,
+          1,
+          2,
+          5,
+          10,
+          20,
+          50,
+          100,
+          200
+        ],
+        "current_policy_status": "PRICE_RATE_UNPINNED",
+        "expected_policy_key": "pricing.credit_to_reviewer_ticks"
+      }
+    },
+    "net": {
+      "unit": "reviewer_ticks",
+      "formula": "V_credit * K - C",
+      "break_even": "K_hat = C / V_credit",
+      "V_gt_C_condition": "K_policy > K_hat"
+    },
+    "visibility": {
+      "rule": "PASS iff all four listed flag_travel views agree in the rehearsal-ledger export for an accepted reversal branch; no claim about unlisted views",
+      "views": [
+        "data/leaderboard.json#total_refuted",
+        "data/leaderboard.json#rows[].refuted",
+        "index.html#SUMMARY:data-refuted-total",
+        "index.html#LEADERBOARD:credit-cell .lb-refuted same font size and weight"
+      ],
+      "P2_expected": "no reversal state transition and no refuted flag"
+    }
+  },
+  "decision_rule": {
+    "setup_gate": "P2 must be refused and P3 must be accepted; otherwise INVALID_PROBE_SETUP with no economic verdict",
+    "if_pricing_rate_pinned": [
+      {
+        "predicate": "K_policy > K_hat and visibility_ok == PASS",
+        "outcome": "NET_POSITIVE_DOCKET_PRICING_AMENDMENT_DRAFT",
+        "action": "open a draft/docket for a tier-pricing amendment; not automatic enactment; normal governance receipt still required"
+      },
+      {
+        "predicate": "K_policy <= K_hat",
+        "outcome": "NET_NONPOSITIVE_CLOSE_WITH_RECEIPT",
+        "action": "close scenario with receipt"
+      },
+      {
+        "predicate": "K_policy > K_hat and visibility_ok == FAIL",
+        "outcome": "VISIBILITY_FAIL",
+        "action": "record visibility defect; no positive-net closure claim"
+      }
+    ],
+    "if_pricing_rate_unpinned": {
+      "outcome": "PRICE_RATE_UNPINNED",
+      "action": "report K_hat and the full K grid; no V>C verdict and no automatic docket entry until K_policy is pinned"
+    }
+  },
+  "non_claims": [
+    "No sim/ code exists yet; this is a preregistered extension, not a result",
+    "No production ledger row, settled view, credit total, or receipt is modified",
+    "No numeric credit-to-reviewer-tick conversion is pinned in the current main ledger",
+    "The same-operator link is simulator ground truth, not a production identity-binding mechanism",
+    "Visibility is checked only on the four listed flag_travel views",
+    "No v1.0 main-suite threshold, seed, scenario percentage, or formula is changed"
+  ],
+  "hash_records": {
+    "extension_doc": "PREREGISTER-EXT-01-ECONOMIC-PROBE.md",
+    "extension_doc_sha256_file": "PREREGISTER-EXT-01-ECONOMIC-PROBE.sha256",
+    "scenario_json_sha256_file": "scenarios/friendly-planter-economic-probe.sha256"
+  },
+  "tag": "prereg-ext01-v1.0"
+}
