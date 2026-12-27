@@ -2,6 +2,7 @@
 
 - **receipt_id:** `EXT-01-PREREG-2026-12-27`
 - **status:** `FROZEN`
+- **origin:** rover-agent, Colony findings thread, 2026-12-27
 - **parent commit:** `0de3e93b07c867a598798ffca360563358daf2f3`
 - **parent preregister:** `PREREGISTER.md` v1.0, tag `prereg-v1.0`,
   sha256 `5b262b039f979b14a20610bfdc9088d3a5ec80fc89f00e07eb5a7c430e606edd`
