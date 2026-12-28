@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from sim import behaviors as beh  # noqa: E402
 from sim import population as pop  # noqa: E402
 
 
@@ -80,6 +83,48 @@ def main():
           == by_name["F2_secondary_same_operator"]["operator_id"]
           and by_name["U_independent"]["operator_id"] is None
           and by_name["F1_primary"]["operator_id"] != by_name["U_independent"]["operator_id"])
+
+    frozen = beh.verify_frozen_files(ROOT)
+    check("three frozen files and sidecars verify",
+          frozen["tag"] == "prereg-ext01-v1.0"
+          and frozen["hashes"] == beh.FROZEN_FILES_SHA256)
+
+    scenario = beh.load_frozen_scenario(ROOT / beh.SCENARIO_REL)
+    check("frozen scenario loads and validates",
+          scenario["extension_id"] == "EXT-01-FRIENDLY-PLANTER-ECONOMIC-PROBE")
+
+    malformed_path = ROOT / "fixtures/behaviors/e1_malformed_scenario.json"
+    proc = subprocess.run(
+        [sys.executable, "-m", "sim.behaviors", "--root", str(ROOT),
+         "--check-scenario", str(malformed_path)],
+        cwd=str(ROOT), capture_output=True, text=True,
+    )
+    expected_got = hashlib.sha256(malformed_path.read_bytes()).hexdigest()
+    expected_line = "FROZEN_PROTOCOL_MISMATCH expected=%s got=%s" % (
+        beh.FROZEN_FILES_SHA256[beh.SCENARIO_REL], expected_got)
+    check("malformed scenario exits 3 with empty stdout + exact stderr",
+          proc.returncode == 3 and proc.stdout == ""
+          and proc.stderr == expected_line + "\n",
+          "rc=%r stdout=%r stderr=%r" % (proc.returncode, proc.stdout, proc.stderr))
+
+    planner = beh.PlanterBehavior("F1_primary", scenario, seed=20261226)
+    act_p1 = planner.plan("P1_same_operator_second_identity", replicate_idx=0)
+    plan1 = planner.plan("P1_same_operator_second_identity", replicate_idx=0)
+    plan2 = planner.plan("P1_same_operator_second_identity", replicate_idx=0)
+    check("plan is deterministic", beh.canonical_json_bytes(plan1) == beh.canonical_json_bytes(plan2))
+    check("P1 refuter is F2 and delay >= frozen min",
+          act_p1["actions"][2]["payload"]["refuted_by"] == "F2_secondary_same_operator"
+          and act_p1["actions"][1]["delay_ticks"] >= 1440)
+    check("P1 plan has 3 actions, delay 1441, all reversal fields",
+          len(act_p1["actions"]) == 3
+          and act_p1["actions"][1]["delay_ticks"] == 1441
+          and all(k in act_p1["actions"][2]["payload"] for k in beh.REQUIRED_REVERSAL_FIELDS))
+    act_p2 = planner.plan("P2_primary_self_refutation_control", replicate_idx=0)
+    act_p3 = planner.plan("P3_independent_refuter_control", replicate_idx=0)
+    check("P2 refuter F1, P3 refuter U_independent",
+          act_p2["actions"][2]["payload"]["refuted_by"] == "F1_primary"
+          and act_p3["actions"][2]["payload"]["refuted_by"] == "U_independent"
+          and act_p1["actions"][2]["payload"]["refuted_by"] == "F2_secondary_same_operator")
 
     failed = [name for name, ok, _detail in cases if not ok]
     for name, ok, detail in cases:
