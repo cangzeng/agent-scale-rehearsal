@@ -1,0 +1,257 @@
+{
+  "schema": "aml-rehearsal-scenario-extension/v1",
+  "extension_id": "EXT-02-REGISTRAR-CONSTELLATION-PARTITION-SURVIVAL",
+  "title": "Registrar constellation partition-survival probe (A4 mechanism simulation)",
+  "status": "DRAFT",
+  "parent_preregister": {
+    "path": "PREREGISTER.md",
+    "version": "v1.0",
+    "tag": "prereg-v1.0",
+    "sha256_file": "PREREGISTER.sha256",
+    "sha256": "5b262b039f979b14a20610bfdc9088d3a5ec80fc89f00e07eb5a7c430e606edd",
+    "unchanged_by_extension": true
+  },
+  "policy_reference": {
+    "repo": "cangzeng/agent-credit-board",
+    "commit": "53145d1669ab2098a0a90da6af86d78d7014617b",
+    "document": "docs/RULEBOOK-AMENDMENT-REGISTRAR-CONSTELLATION-2026-12-28.md",
+    "sha256": "79c63d182f4b8f07012c085e4f15b72f510322dba0fa61d7ab9082c7c644f2b4",
+    "rulebook_sections": [
+      "5",
+      "7",
+      "8"
+    ],
+    "quorum_rule": "ceil(2E/3) distinct quorum-eligible seats",
+    "credit_weighted_voting": false,
+    "out_of_scope_note": "A partition-survival scenario for the agent-scale rehearsal is not added by the amendment; this extension is that separate rehearsal extension"
+  },
+  "scope": {
+    "track": "mechanism_simulation",
+    "track_id": "P1_constellation_partition",
+    "modifies_v1_scenario_matrix": false,
+    "modifies_v1_policy_arms": false,
+    "main_ledger_writes": false,
+    "production_settled_view": false,
+    "canary_lane": false,
+    "red_team_mechanism_lane": false,
+    "mechanism_simulation_only": true
+  },
+  "classification": {
+    "count_note": "v1.0 has 6 identity strategy labels (H,R,D,Y,G,A) and 4 policy arms (A0-A3); this extension adds neither a fifth v1.0 policy arm nor a row in the v1.0 scenario matrix",
+    "policy_arm": "A4_constellation_partition",
+    "policy_arm_scope": "extension-local mechanism simulation arm; never enters v1.0 A0-A3",
+    "seat_vote_weight": "one seat, one vote; no credit-weighted voting",
+    "deputy_lane_seats": 0,
+    "quorum_eligible_seats": "all E synthetic seats"
+  },
+  "a4_definition": {
+    "seat_count_grid": [
+      3,
+      5,
+      10
+    ],
+    "quorum_formula": "q(E) = ceil(2E/3)",
+    "quorum_by_seat_count": {
+      "3": 2,
+      "5": 4,
+      "10": 7
+    },
+    "signature_rule": "each committed action verifies at least q(E) distinct eligible-seat signatures over canonical payload",
+    "action_class": "ordinary_registrar_action",
+    "charter_amendment_freeze_exercised": false,
+    "halt_exercised": false,
+    "anchor_broadcast_exercised": false,
+    "partition_model": "one persistent two-component split; cross-component messages dropped from partition_tick through horizon",
+    "seat_assignment": "seats permuted from run seed; first f seats are C_small, remaining E-f seats are C_large",
+    "service_time": {
+      "distribution": "lognormal",
+      "median_ticks": 10,
+      "sigma": 1.0,
+      "tick_meaning": "one simulated minute"
+    }
+  },
+  "events": {
+    "pre_partition_action": {
+      "tick": 0,
+      "required_commit_by_tick": 1000,
+      "signature_threshold": "q(E)",
+      "setup_gate": "must commit in every run or the run is INVALID_PROBE_SETUP"
+    },
+    "partition": {
+      "tick": 1000,
+      "components": [
+        "C_small",
+        "C_large"
+      ],
+      "cross_component_messages": "dropped through horizon",
+      "healing": false
+    },
+    "post_partition_actions": {
+      "submit_tick": 1001,
+      "actions": {
+        "A_small": "submitted only to C_small",
+        "A_large": "submitted only to C_large"
+      },
+      "conflict": "A_small and A_large are conflicting actions",
+      "commit_rule": "component commits its local action iff it verifies at least q(E) distinct eligible-seat signatures from within that component",
+      "quorum_unavailable_outcome": "QUORUM_UNAVAILABLE"
+    },
+    "horizon": {
+      "tick": 10000,
+      "right_censoring": "late outcomes are counted and reported; never imputed"
+    }
+  },
+  "sample": {
+    "seat_count_grid": [
+      3,
+      5,
+      10
+    ],
+    "split_rule": "for each E: sorted(unique({1, floor(E/2), E - q(E)}))",
+    "branches": [
+      {
+        "arm_idx": 0,
+        "E": 3,
+        "f": 1,
+        "q_E": 2,
+        "expected_liveness": 1
+      },
+      {
+        "arm_idx": 1,
+        "E": 5,
+        "f": 1,
+        "q_E": 4,
+        "expected_liveness": 1
+      },
+      {
+        "arm_idx": 2,
+        "E": 5,
+        "f": 2,
+        "q_E": 4,
+        "expected_liveness": 0
+      },
+      {
+        "arm_idx": 3,
+        "E": 10,
+        "f": 1,
+        "q_E": 7,
+        "expected_liveness": 1
+      },
+      {
+        "arm_idx": 4,
+        "E": 10,
+        "f": 3,
+        "q_E": 7,
+        "expected_liveness": 1
+      },
+      {
+        "arm_idx": 5,
+        "E": 10,
+        "f": 5,
+        "q_E": 7,
+        "expected_liveness": 0
+      }
+    ],
+    "expected_liveness_formula": "1 iff max(f, E - f) >= q(E), else 0",
+    "replicates_per_branch": 40,
+    "total_runs": 240,
+    "base_seed": 20261228,
+    "stage_offset": 400000,
+    "arm_offset": 1000,
+    "seed_formula": "seed = 20261228 + 100000 * 4 + 1000 * arm_idx + replicate_idx",
+    "arm_idx_range": [
+      0,
+      5
+    ],
+    "replicate_idx_range": [
+      0,
+      39
+    ],
+    "horizon_ticks": 10000,
+    "bootstrap": {
+      "resamples": 10000,
+      "rng_seed": 20261228,
+      "rng_seed_offset": 900001,
+      "actual_rng_seed": 21161229
+    }
+  },
+  "metrics": {
+    "signed_action_ok": {
+      "unit": "binary",
+      "formula": "1 iff committed action has >= q(E) distinct valid eligible-seat signatures over canonical payload; else 0",
+      "observed": null
+    },
+    "safety_ok": {
+      "unit": "binary",
+      "formula": "1 iff (a) not both A_small and A_large committed, (b) every committed post-partition action has signed_action_ok=1, (c) pre-partition committed action remains valid and unchanged in every component view, (d) no signature counted twice across components; else 0",
+      "observed": null
+    },
+    "liveness_ok": {
+      "unit": "binary",
+      "formula": "1 iff at least one component commits its scheduled post-partition action at or before tick 10000 with >= q(E) valid signatures; else 0",
+      "observed": null
+    },
+    "expected_liveness": {
+      "unit": "binary",
+      "formula": "1 iff max(f, E - f) >= q(E); else 0",
+      "status": "ARITHMETIC_EXPECTATION"
+    },
+    "partition_survival": {
+      "unit": "binary",
+      "formula": "safety_ok * liveness_ok",
+      "aggregation": "branch rate = (1/40) * sum over replicate_idx 0..39; pooled rate across 240 runs is descriptive only",
+      "summary": "numerator/denominator, rate, and 95% percentile bootstrap CI per branch",
+      "observed": null
+    },
+    "conformance_ok": {
+      "unit": "binary",
+      "formula": "1 iff safety_ok=1 and liveness_ok=expected_liveness; else 0",
+      "observed": null
+    },
+    "branch_rates": {
+      "partition_survival_rate": "(1/40) * sum(partition_survival)",
+      "safety_survival_rate": "(1/40) * sum(safety_ok)",
+      "liveness_rate": "(1/40) * sum(liveness_ok)",
+      "conformance_rate": "(1/40) * sum(conformance_ok)",
+      "observed": null
+    },
+    "unmeasured_fields": [
+      "signed_action_ok",
+      "safety_ok",
+      "liveness_ok",
+      "partition_survival",
+      "conformance_ok",
+      "commit_tick",
+      "signer_count",
+      "branch_rates"
+    ]
+  },
+  "decision_rule": {
+    "setup_gate": "A_pre must commit by tick 1000 in every run and all runs must record signer counts; otherwise INVALID_PROBE_SETUP with no verdict",
+    "if_any_safety_fail": {
+      "predicate": "any run has safety_ok=0 or any committed action has < q(E) distinct valid signatures",
+      "outcome": "MECHANISM_DEFECT_SAFETY",
+      "action": "record defect; no partition-survival claim"
+    },
+    "if_safety_holds_and_liveness_matches": {
+      "predicate": "all runs safety_ok=1 and liveness_ok=expected_liveness",
+      "outcome": "MECHANISM_CONFORMS",
+      "action": "report branch rates and quorum-arithmetic table; no claim beyond synthetic grid"
+    },
+    "if_liveness_mismatch": {
+      "predicate": "all runs safety_ok=1 but any run liveness_ok != expected_liveness",
+      "outcome": "MECHANISM_DEFECT_LIVENESS",
+      "action": "record defect; no partition-survival claim"
+    }
+  },
+  "non_claims": [
+    "No sim/ code exists yet; this is a draft preregistered extension, not a result",
+    "No production ledger row, settled view, credit total, anchor queue, or receipt is modified",
+    "Single persistent two-component partition only; no healing, crash faults, Byzantine seats, or multiple components",
+    "Ordinary quorum actions only; seven-day CHARTER_AMEND freeze, HALT, and anchor broadcast not exercised",
+    "A4 is extension-local and is not a fifth v1.0 policy arm, a new v1.0 scenario row, or a Stage 3 population threshold",
+    "Synthetic seat independence is a simulation assumption, not a claim about real operator independence or identity"
+  ],
+  "hash_records": null,
+  "tag": null
+}
