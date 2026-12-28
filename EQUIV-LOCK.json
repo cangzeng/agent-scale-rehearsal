@@ -1,0 +1,52 @@
+{
+  "schema": "aml-rehearsal-equiv-lock/v1",
+  "locked_at": "2026-12-28",
+  "equiv_base_commit": "f692dfd13e7538b1ddef527e684df765feb6ee9",
+  "preregister_reference_commit": "7b296e861ac63aa570622e271456874d6d103230",
+  "reference_delta_note": "PREREGISTER.md section 7 names 7b296e861ac63aa570622e271456874d6d103230; PR #206 changed tools/method_gate.py (judge scope) on main. This lock pins f692dfd13e7538b1ddef527e684df765feb6ee9 per the 2026-12-28 decision. The frozen preregister text is not edited; reconcile the pinned reference before issuing a Phase 1 certificate.",
+  "primary_tools": [
+    "tools/method_gate.py",
+    "tools/method_gate_ci.py",
+    "tools/check_submission.py",
+    "tools/lean_stage_check.py",
+    "tools/refutation_check.py"
+  ],
+  "tool_closure_sha256": {
+    "tools/method_gate.py": "4346dab46ba563328889ee06e278b87acd4542f3d694e8cffe00ab097c4c867e",
+    "tools/method_gate_ci.py": "3bbdd308eebfa0a594a7056d5bb29d686bba9481d94e4d3127b466cf9c15807f",
+    "tools/check_submission.py": "c74580e37ff4d889cc252aad4e1f4337a23c6d87bb22f8853874ea3f62d24afa",
+    "tools/lean_stage_check.py": "be695b98c5688dcf4a86c1d060cf2dff5f796cfc3c8fae188d52c7b84e815741",
+    "tools/refutation_check.py": "9a4b9f28d2fadb88503e8a5159e492c7f6c8e219e3932c151485f0e0d2f328c6",
+    "tools/checkpoint_pricing.py": "4293b94cfa50fc11c80406e17556f51525b820623bc6fc159a95dfd71661b091",
+    "tools/coverage_estimate.py": "1db49c010058051209264ac258e3358b594bea75b8cfd163badccd103a6ed3de",
+    "tools/canons_check.py": "3a82d4f0415346bfcde0d76f22f271db4ccab4b8773f339d7e10d2d90ae5ee4a",
+    "tools/judge_verdict_v4.py": "83ba38ec867ca9f08e07a41f59b91fa01c2d745ba689d3d86967030557e3544c",
+    "tools/canons/canon_lf_v1.py": "d62ee61a54b12f46ab9be5f8c9bac6f274a0c170edc2e0d4666cd68f321cadf5",
+    "tools/canons/registry.json": "7f177dd11f8b370e9667959954e233ab91444377a36d46cd3d63558df554147b",
+    "data/keys-registry.json": "03afc0938de2020f5f9b933b115c3d35816772d3588b613074c6eb6c9b74ba87",
+    "data/refutation-policy.json": "d59ca37666d061d2c50a77b39d0a8416c3a427bb569b113ef572049c926ddb79",
+    "data/lean-axiom-policy.json": "a0d20f5895bec53760d8cc796410e2be45274f344bbd82c8f9eafc00b9cf7e54"
+  },
+  "overlay_policy": {
+    "keys_registry": {
+      "mode": "temporary_clean_clone_overlay_only",
+      "path": "data/keys-registry.json",
+      "base_sha256": "03afc0938de2020f5f9b933b115c3d35816772d3588b613074c6eb6c9b74ba87",
+      "synthetic_keys_allowed": true,
+      "overlay_sha256_must_be_recorded_in_readings": true,
+      "working_tree_mutation_forbidden": true,
+      "identity_note": "Population emits deterministic 64-hex synthetic fingerprints and key_id rotation records. At EQUIV_BASE the pinned gates resolve origin.ed25519_fingerprint through keys-registry and do not verify signatures; no Ed25519 keypair is fabricated in stdlib."
+    }
+  },
+  "equivalence_policy": {
+    "mode": "replay_equivalence",
+    "dual_track": "two independent clean clones at equiv_base_commit, same frozen submissions, same real tools",
+    "compare_fields": "canonical judge fields excluding wall-clock judged_at; raw judge.json stored separately",
+    "mismatch_budget": 0
+  },
+  "frozen_inputs_sha256": {
+    "PREREGISTER.md": "5b262b039f979b14a20610bfdc9088d3a5ec80fc89f00e07eb5a7c430e606edd",
+    "PREREGISTER-EXT-01-ECONOMIC-PROBE.md": "92911d2a83c35437c142fb3192f1557a930305cf411e041b413b30e1e13daab5",
+    "scenarios/friendly-planter-economic-probe.json": "62f2dece5156f65c99a71bac87ca5d861d9812df5c8cfb8a71f5d6974eeaead6"
+  }
+}

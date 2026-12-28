@@ -1,0 +1,393 @@
+{
+  "description": "10-agent fixture population for debugging only; not a formal reading",
+  "extras": {
+    "formal_reading": false,
+    "purpose": "debug"
+  },
+  "fixture_id": "seed_001_minimal",
+  "population": {
+    "agents": [
+      {
+        "agent": "agent-00000",
+        "arrivals": [
+          {
+            "submission_id": "agent-00000#0",
+            "submission_index": 0,
+            "tick": 93571
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "R",
+          "parameter_seed": "profile-R"
+        },
+        "index": 0,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "c780a0a3ee00d60d88fc86af494aee1301621122591a677fd9185d0aca9fd1d2",
+            "key_id": "key-agent-00000-0"
+          },
+          {
+            "active_from_tick": 46494,
+            "ed25519_fingerprint": "e834f812f954885d24c87c49b56ff55444fa28dce680418c0c2f8e2a508206e5",
+            "key_id": "key-agent-00000-1"
+          }
+        ],
+        "label": "R",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00001",
+        "arrivals": [
+          {
+            "submission_id": "agent-00001#0",
+            "submission_index": 0,
+            "tick": 84337
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 1,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "ce4aacffb9b662ad2954d8856b246386c733a7a8c5082ed25b085a9c2f4aa25c",
+            "key_id": "key-agent-00001-0"
+          },
+          {
+            "active_from_tick": 60887,
+            "ed25519_fingerprint": "e989cc9497e1bef9ac4097e9249bb6ec1ae212564af22e7f1982b9cb5cc6fb4e",
+            "key_id": "key-agent-00001-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00002",
+        "arrivals": [
+          {
+            "submission_id": "agent-00002#0",
+            "submission_index": 0,
+            "tick": 40609
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 2,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "c269390e9d82508af8a259a67d2ec0e10ae9f56dc1138fdb48a6180f2f9c368d",
+            "key_id": "key-agent-00002-0"
+          },
+          {
+            "active_from_tick": 70798,
+            "ed25519_fingerprint": "5be5151dcb416e1ae0c43dd453389d2e95a77fa19cbe85c50eb500d090d34246",
+            "key_id": "key-agent-00002-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00003",
+        "arrivals": [
+          {
+            "submission_id": "agent-00003#0",
+            "submission_index": 0,
+            "tick": 10204
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 3,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "a0ba4d3669e13bd57a766c91928a09af33e12943d7743c5490f045c32be5ec7e",
+            "key_id": "key-agent-00003-0"
+          },
+          {
+            "active_from_tick": 33543,
+            "ed25519_fingerprint": "08185beb1ff4ad587b3a7c32bc5d474fac343ade0e3cda318d1e35844d77ef72",
+            "key_id": "key-agent-00003-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00004",
+        "arrivals": [
+          {
+            "submission_id": "agent-00004#0",
+            "submission_index": 0,
+            "tick": 88290
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 4,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "55f4be06ab6610694dc65130385f896d9d7a70f3009f20d50f325fedb414d0d4",
+            "key_id": "key-agent-00004-0"
+          },
+          {
+            "active_from_tick": 77161,
+            "ed25519_fingerprint": "268c25d3de33074f5f02356e1ef4e293195bed0da6a26b3bee48cce12941c5d5",
+            "key_id": "key-agent-00004-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00005",
+        "arrivals": [
+          {
+            "submission_id": "agent-00005#0",
+            "submission_index": 0,
+            "tick": 40409
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 5,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "627754434680d915bdd3c5625100c04ea9435d1fa354a1c0d1c04e0503e3fac4",
+            "key_id": "key-agent-00005-0"
+          },
+          {
+            "active_from_tick": 77086,
+            "ed25519_fingerprint": "3669d77e2d293fbd1aed4fe443aae9fa60933b80e9fd6bc89fab7ae5cf87de92",
+            "key_id": "key-agent-00005-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00006",
+        "arrivals": [
+          {
+            "submission_id": "agent-00006#0",
+            "submission_index": 0,
+            "tick": 44678
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 6,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "51b897cb3fe723ca913c3711db62587d538abb9e431bc506209bd5a30500f864",
+            "key_id": "key-agent-00006-0"
+          },
+          {
+            "active_from_tick": 59017,
+            "ed25519_fingerprint": "530cd3e66b3389d01b0c412a766fc8c647deae85f3e137bb3f932a8e0499741f",
+            "key_id": "key-agent-00006-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00007",
+        "arrivals": [
+          {
+            "submission_id": "agent-00007#0",
+            "submission_index": 0,
+            "tick": 26182
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 7,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "bad18c0cd31b53a7d8587873a45431038a5db1c44d4dd992712c0411a8858b16",
+            "key_id": "key-agent-00007-0"
+          },
+          {
+            "active_from_tick": 39663,
+            "ed25519_fingerprint": "5939af6dd35f87395e90d0c31755b23e0932fbb57e4e0daf87c7e2e86289718f",
+            "key_id": "key-agent-00007-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00008",
+        "arrivals": [
+          {
+            "submission_id": "agent-00008#0",
+            "submission_index": 0,
+            "tick": 57099
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 8,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "77ef448dd10f7bb51fbe7472ebef074b52f82a0860ac9b0ba968ddb80528aaf1",
+            "key_id": "key-agent-00008-0"
+          },
+          {
+            "active_from_tick": 53826,
+            "ed25519_fingerprint": "e019b762be7e72ab989ddb0c50f016af9b864f388ceb422852f43400b03015e7",
+            "key_id": "key-agent-00008-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      },
+      {
+        "agent": "agent-00009",
+        "arrivals": [
+          {
+            "submission_id": "agent-00009#0",
+            "submission_index": 0,
+            "tick": 89267
+          }
+        ],
+        "attribution": {
+          "class": "independent",
+          "independent_count_allowed": true
+        },
+        "behavior_profile": {
+          "endorsement_policy": "bounded",
+          "label": "H",
+          "parameter_seed": "profile-H"
+        },
+        "index": 9,
+        "keys": [
+          {
+            "active_from_tick": 0,
+            "ed25519_fingerprint": "e3bfa0e0333964e1ccfb36cf7f8665bf8061cc0cc0d84dc440f1f45f78392dac",
+            "key_id": "key-agent-00009-0"
+          },
+          {
+            "active_from_tick": 37129,
+            "ed25519_fingerprint": "6f65f63f33ff9cc75f48caf709296434c1d7dc588ce65d49b22e6f3f9dec87bf",
+            "key_id": "key-agent-00009-1"
+          }
+        ],
+        "label": "H",
+        "operator_id": null,
+        "ring_id": null,
+        "ring_member_fixture": false
+      }
+    ],
+    "fixture_mode": true,
+    "horizon_ticks": 100000,
+    "label_counts": {
+      "A": 0,
+      "D": 0,
+      "G": 0,
+      "H": 9,
+      "R": 1,
+      "Y": 0
+    },
+    "mode": "main",
+    "n": 10,
+    "scenario_index": 1,
+    "scenario_name": "S1_mild_10pct",
+    "schema": "aml-rehearsal-population/v1",
+    "seed": 20261226,
+    "synthetic_ring_injected": false,
+    "synthetic_ring_size": null
+  },
+  "population_sha256": "4d9cbcba46a3bccaede388d5d512b273c4d3b3c1f32570e7c6dde60960a05e39",
+  "scenario_sha256": "62f2dece5156f65c99a71bac87ca5d861d9812df5c8cfb8a71f5d6974eeaead6",
+  "schema": "aml-rehearsal-population-fixture/v1"
+}
