@@ -7,13 +7,16 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from sim import behaviors as beh  # noqa: E402
+from sim import harness  # noqa: E402
 from sim import population as pop  # noqa: E402
+from sim import stats  # noqa: E402
 
 
 def main():
@@ -125,6 +128,70 @@ def main():
           act_p2["actions"][2]["payload"]["refuted_by"] == "F1_primary"
           and act_p3["actions"][2]["payload"]["refuted_by"] == "U_independent"
           and act_p1["actions"][2]["payload"]["refuted_by"] == "F2_secondary_same_operator")
+
+    # --- commit 3: deterministic bootstrap stats and dry-run harness ---
+    # Hand example 1: linear percentile on sorted [0, 10, 20, 30].
+    check("hand percentile interpolation [0,10,20,30] -> 0.75 / 29.25",
+          abs(stats.percentile([0, 10, 20, 30], 0.025) - 0.75) < 1e-12
+          and abs(stats.percentile([0, 10, 20, 30], 0.975) - 29.25) < 1e-12)
+
+    # Hand example 2: exhaustive two-element bootstrap of means on [0, 10].
+    # Four ordered resamples: [0,0]->0, [0,10]->5, [10,0]->5, [10,10]->10.
+    exhaustive = sorted([0.0, 5.0, 5.0, 10.0])
+    check("exhaustive bootstrap mean 95% CI hand check -> 0.375 / 9.625",
+          abs(stats.percentile(exhaustive, 0.025) - 0.375) < 1e-12
+          and abs(stats.percentile(exhaustive, 0.975) - 9.625) < 1e-12)
+
+    ci_a = stats.bootstrap_ci([1.0, 4.0, 10.0, 20.0], resamples=200,
+                              rng_seed=21161227, statistic="mean")
+    ci_b = stats.bootstrap_ci([1.0, 4.0, 10.0, 20.0], resamples=200,
+                              rng_seed=21161227, statistic="mean")
+    check("bootstrap RNG stream deterministic", ci_a == ci_b,
+          "ci_a=%r" % (ci_a,))
+
+    with tempfile.TemporaryDirectory() as td:
+        r1 = harness.run_seed(20261226, "P1_same_operator_second_identity", 0)
+        r2 = harness.run_seed(20261226, "P1_same_operator_second_identity", 0)
+        check("harness seed_001 full pre-gate chain deterministic",
+              harness.canonical_json_bytes(r1) == harness.canonical_json_bytes(r2)
+              and r1["gate_adapter"] == "NOT_YET_INSTALLED"
+              and r1["economic_verdict"] == "NOT_ISSUED"
+              and len(r1["plan"]["actions"]) == 3
+              and len(r1["event_stream"]) == 2
+              and r1["raw_cost_ticks"] == float(
+                  r1["service_ticks"]["W_close"] + r1["service_ticks"]["W_reverse"]))
+        harness.run_seed(20261226, "P1_same_operator_second_identity", 0, out_dir=td)
+        raw_path = Path(td) / "seed_20261226.jsonl"
+        raw_lines = raw_path.read_text(encoding="utf-8").splitlines() if raw_path.exists() else []
+        check("harness seed_001 JSONL raw record written once",
+              len(raw_lines) == 1
+              and harness.canonical_json_bytes(json.loads(raw_lines[0]))
+              == harness.canonical_json_bytes(r1))
+
+        doc, records = harness.run_matrix(verify_frozen=True)
+        check("harness matrix covers 3 branches x 40 replicates = 120 runs",
+              doc["total_runs"] == 120 and len(records) == 120
+              and len(doc["metrics"]) == 3
+              and all(m["summary"]["n"] == 40 and len(m["raw_values"]) == 40
+                      for m in doc["metrics"].values())
+              and doc["phase"] == "commit3-dry-run"
+              and doc["economic_verdict"] == "NOT_ISSUED")
+        check("readings statistics assertion accepts harness output",
+              stats.validate_reading_document(doc) is True)
+
+        tampered = copy.deepcopy(doc)
+        metric_name = sorted(tampered["metrics"])[0]
+        tampered["metrics"][metric_name]["summary"]["bootstrap"]["mean_95ci"]["low"] += 1.0
+        bad_path = Path(td) / "tampered_readings.json"
+        bad_path.write_text(json.dumps(tampered), encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, "-m", "sim.stats", "--check", str(bad_path)],
+            cwd=str(ROOT), capture_output=True, text=True,
+        )
+        check("poison tampered bootstrap CI exits 4",
+              proc.returncode == stats.EXIT_STATS_ASSERTION
+              and "STATISTICS_ASSERTION_FAILED" in proc.stderr,
+              "rc=%r stderr=%r" % (proc.returncode, proc.stderr[:200]))
 
     failed = [name for name, ok, _detail in cases if not ok]
     for name, ok, detail in cases:
